@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: audio-streaming
+
+websocket:
+  max-text-message-size: 65536
+  max-binary-message-size: 1048576
+  max-session-idle-timeout: 300000
+  allowed-origins: http://localhost:3000,http://127.0.0.1:3000
+
+audio:
+  min-chunk-size: 100
+  max-chunk-size: 1048576
+  session-timeout-minutes: 30
+
+gemini:
+  api-key: ${GEMINI_API_KEY:}
+  api-url: https://generativelanguage.googleapis.com/v1beta
+  model: gemini-2.0-flash-exp
+  timeout-seconds: 30
+  max-retries: 3
+  demo-mode: true  # Set to false when API quota is available
+
+transcription:
+  buffer-threshold: 3
+  min-audio-size: 1024
+  max-buffer-size: 524288
+
+logging:
+  level:
+    com.prepxl: DEBUG
+    com.prepxl.client: DEBUG
+    org.springframework.web.socket: INFO
