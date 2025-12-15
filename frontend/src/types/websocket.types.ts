@@ -76,8 +76,10 @@ export const isTranscriptionMessage = (data: unknown): data is TranscriptionPayl
   return (
     obj.type === 'transcription_partial' ||
     obj.type === 'transcription_final' ||
-    obj.type === 'transcription_error'
-  ) && typeof obj.text === 'string';
+    obj.type === 'transcription_error' ||
+    obj.type === 'connected' ||
+    obj.type === 'pong'
+  ) && (typeof obj.text === 'string' || obj.type === 'connected' || obj.type === 'pong');
 };
 
 export const parseWebSocketMessage = (event: MessageEvent): TranscriptionPayload | null => {

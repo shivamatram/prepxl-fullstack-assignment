@@ -33,7 +33,7 @@ public class GeminiServiceImpl implements GeminiService {
 
     @Override
     public Mono<TranscriptionResponse> transcribeChunk(String sessionId, byte[] audioData, boolean isFinal) {
-        if (!isConfigured()) {
+        if (!isConfigured() && !geminiConfig.isDemoMode()) {
             log.warn("Gemini API not configured - returning empty response");
             return Mono.just(TranscriptionResponse.error(sessionId, "Gemini API not configured"));
         }
@@ -64,7 +64,7 @@ public class GeminiServiceImpl implements GeminiService {
 
     @Override
     public Flux<TranscriptionResponse> streamTranscription(String sessionId, Flux<byte[]> audioChunks) {
-        if (!isConfigured()) {
+        if (!isConfigured() && !geminiConfig.isDemoMode()) {
             return Flux.error(new IllegalStateException("Gemini API not configured"));
         }
 

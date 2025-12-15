@@ -9,7 +9,7 @@ websocket:
   max-text-message-size: 65536
   max-binary-message-size: 1048576
   max-session-idle-timeout: 300000
-  allowed-origins: http://localhost:3000,http://127.0.0.1:3000
+  allowed-origins: http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001
 
 audio:
   min-chunk-size: 100
@@ -19,10 +19,20 @@ audio:
 gemini:
   api-key: ${GEMINI_API_KEY:}
   api-url: https://generativelanguage.googleapis.com/v1beta
-  model: gemini-2.0-flash-exp
+  model: gemini-1.5-flash
   timeout-seconds: 30
   max-retries: 3
-  demo-mode: true  # Set to false when API quota is available
+  demo-mode: false  # Disabled - using Deepgram
+  enabled: false  # Disabled - using Deepgram
+
+deepgram:
+  api-key: ${DEEPGRAM_API_KEY:}
+  api-url: https://api.deepgram.com/v1
+  model: nova-2
+  language: en
+  timeout-seconds: 30
+  max-retries: 3
+  enabled: true  # Primary transcription provider - $200 free credit
 
 transcription:
   buffer-threshold: 3

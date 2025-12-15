@@ -134,7 +134,16 @@ export const AudioPlayer = ({
       const url = URL.createObjectURL(audioBlob);
       setAudioUrl(url);
       return () => {
-        URL.revokeObjectURL(url);
+        // Clean up the audio element source to prevent ERR_ABORTED
+        if (audioRef.current) {
+          audioRef.current.pause();
+          audioRef.current.src = '';
+          audioRef.current.load();
+        }
+        // Delay revocation to prevent net::ERR_ABORTED in some browsers
+        // when the audio element is still cleaning up.
+        // Increased delay to 5000ms to be safer.
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
       };
     }
     setAudioUrl(null);
@@ -199,7 +208,8 @@ export const AudioPlayer = ({
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    // Delay revocation to ensure download starts
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }, [audioBlob]);
 
   if (!audioBlob || !audioUrl) {

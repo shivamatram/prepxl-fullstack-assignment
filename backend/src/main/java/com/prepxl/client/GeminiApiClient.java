@@ -1,19 +1,5 @@
 package com.prepxl.client;
 
-import com.prepxl.config.GeminiConfig;
-import com.prepxl.dto.response.TranscriptionResponse;
-import com.prepxl.exception.GeminiApiException;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
-import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.web.reactive.function.client.WebClientResponseException;
-
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
-import reactor.util.retry.Retry;
-
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
@@ -22,6 +8,22 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+
+import com.prepxl.config.GeminiConfig;
+import com.prepxl.dto.response.TranscriptionResponse;
+import com.prepxl.exception.GeminiApiException;
+
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.util.retry.Retry;
 
 @Component
 public class GeminiApiClient {
@@ -32,6 +34,10 @@ public class GeminiApiClient {
     private final GeminiConfig config;
     private final Map<String, TranscriptionSession> activeSessions = new ConcurrentHashMap<>();
     private final AtomicInteger requestCounter = new AtomicInteger(0);
+    
+    @Autowired
+    @Lazy
+    private DeepgramApiClient deepgramApiClient;
 
     public GeminiApiClient(WebClient geminiWebClient, GeminiConfig config) {
         this.webClient = geminiWebClient;
@@ -39,10 +45,16 @@ public class GeminiApiClient {
     }
 
     /**
-     * Transcribe audio data using Gemini API.
+     * Transcribe audio data using Gemini API or Deepgram if enabled.
      * Sends audio as base64-encoded data and receives transcription response.
      */
     public Mono<TranscriptionResponse> transcribeAudio(String sessionId, byte[] audioData, boolean isFinal) {
+        // Check if Deepgram is enabled and configured - use it as primary
+        if (deepgramApiClient != null && deepgramApiClient.isConfigured()) {
+            log.debug("Session {}: Using Deepgram API for transcription", sessionId);
+            return deepgramApiClient.transcribeAudio(sessionId, audioData, isFinal);
+        }
+        
         // Demo mode - return mock transcription
         if (config.isDemoMode()) {
             log.debug("Session {}: Demo mode - returning mock transcription for {} bytes", sessionId, audioData.length);

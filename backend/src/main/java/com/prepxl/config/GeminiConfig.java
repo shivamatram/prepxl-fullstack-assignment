@@ -1,13 +1,13 @@
 package com.prepxl.config;
 
+import java.time.Duration;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-
-import java.time.Duration;
+import org.springframework.web.reactive.function.client.WebClient;
 
 @Configuration
 public class GeminiConfig {
@@ -18,7 +18,7 @@ public class GeminiConfig {
     @Value("${gemini.api-url:https://generativelanguage.googleapis.com/v1beta}")
     private String apiUrl;
 
-    @Value("${gemini.model:gemini-2.0-flash-exp}")
+    @Value("${gemini.model:gemini-1.5-flash}")
     private String model;
 
     @Value("${gemini.timeout-seconds:30}")
@@ -29,6 +29,9 @@ public class GeminiConfig {
 
     @Value("${gemini.demo-mode:false}")
     private boolean demoMode;
+
+    @Value("${gemini.enabled:true}")
+    private boolean enabled;
 
     @Bean
     public WebClient geminiWebClient() {
@@ -71,5 +74,9 @@ public class GeminiConfig {
 
     public boolean isDemoMode() {
         return demoMode;
+    }
+
+    public boolean isEnabled() {
+        return enabled;
     }
 }

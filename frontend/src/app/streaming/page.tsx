@@ -4,8 +4,7 @@ import { CSSProperties, useState, useCallback, useEffect } from 'react';
 import { AudioRecorder, AudioPlayer } from '@/components/audio';
 import { CircularEqualizer } from '@/components/visualizer';
 import { TranscriptionPanel } from '@/components/transcription';
-import { useTranscription } from '@/hooks/useTranscription';
-import { useWebSocket } from '@/hooks/useWebSocket';
+import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
 import type { RecordingStatus } from '@/types/audio.types';
 
 const pageStyles: CSSProperties = {
@@ -113,15 +112,17 @@ export default function StreamingPage(): JSX.Element {
     isPartial,
     history,
     status: transcriptionStatus,
-    processMessage,
+    isSupported,
+    startListening,
+    stopListening,
     reset: resetTranscription,
-  } = useTranscription();
+  } = useSpeechRecognition({
+    continuous: true,
+    interimResults: true,
+    language: 'en-US',
+  });
 
   console.log('[StreamingPage] currentText:', currentText, 'history length:', history.length);
-
-  const { isConnected } = useWebSocket({
-    onMessage: processMessage,
-  });
 
   useEffect(() => {
     const checkMobile = () => {
@@ -141,11 +142,19 @@ export default function StreamingPage(): JSX.Element {
     setStatus(newStatus);
     if (newStatus === 'recording') {
       setAudioBlob(null);
+      // Start speech recognition when recording starts
+      if (isSupported) {
+        startListening();
+      }
+    }
+    if (newStatus === 'stopped') {
+      // Stop speech recognition when recording stops
+      stopListening();
     }
     if (newStatus === 'idle') {
       resetTranscription();
     }
-  }, [resetTranscription]);
+  }, [resetTranscription, isSupported, startListening, stopListening]);
 
   const handleStreamChange = useCallback((newStream: MediaStream | null) => {
     setStream(newStream);
